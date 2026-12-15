@@ -87,7 +87,7 @@ const send=async bytes=>{const r=await api('/api/1/vehicles/'+get('vin')+'/signe
 async function wake(){await api('/api/1/vehicles/'+get('vin')+'/wake_up','post');for(let i=0;i<10;i++){await new Promise(r=>setTimeout(r,3000));const r=await api('/api/1/vehicles/'+get('vin'));if(r.j.response&&r.j.response.state==='online')return true}return false}
 let K=null;(async()=>{try{const j=JSON.parse(get('key')||'null');K=j?await TV.importKey(j):null}catch(e){}if(!K||!get('vin'))st.textContent='Önce atelliCar\'da hesap ve anahtar kurulumunu yap';if(K&&get('vin')&&/[?&]oto/.test(location.search))document.querySelector('.g button').click()})();
 document.querySelector('.g').addEventListener('click',async e=>{const b=e.target.closest('button');if(!b||b.classList.contains('busy'))return;
- if(!K){st.textContent='Araç anahtarı yok (atelliCar → Ayarlar)';return}
+ if(!K){st.textContent='Araç anahtarı yok (atelliCar → Ayarlar)';return}if(!get('vin')){st.textContent='Araç seçili değil (atelliCar → Ayarlar → araç seç)';return}
  const n=b.textContent.trim();b.classList.add('busy');st.textContent=n+' açılıyor…';
  try{try{await TV.run(send,K,get('vin'),b.dataset.c)}catch(err){if(/uykuda|unavailable|offline|asleep/i.test(err.message)){st.textContent='Araç uyandırılıyor…';if(!await wake())throw new Error('Araç uyanmadı');await TV.run(send,K,get('vin'),b.dataset.c)}else throw err}
   st.textContent=n+' kapı açıldı';b.classList.add('ok');setTimeout(()=>b.classList.remove('ok'),2000)}
