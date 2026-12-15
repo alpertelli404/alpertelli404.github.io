@@ -77,7 +77,7 @@ return{importKey,run,b64,unb64,CMD}})();
 {
 const AUTH='https://fleet-auth.prd.vn.cloud.tesla.com/oauth2/v3/token',API='https://fleet-api.prd.eu.vn.cloud.tesla.com';
 const RELAY='https://script.google.com/macros/s/AKfycbwD9-FU-vAguAM-cNyAopOkEZ05M7xyJ7Kzs3E23eQfI74YR5y-TuF6A1mkDln6usAK/exec';
-const get=k=>{try{return localStorage.getItem('garaj.'+k)||''}catch(e){return ''}},set=(k,v)=>{try{localStorage.setItem('garaj.'+k,v)}catch(e){}};
+const get=k=>{try{return localStorage.getItem('garaj.'+k)||''}catch(e){return ''}},set=(k,v)=>{try{localStorage.setItem('garaj.'+k,v)}catch(e){}}; if(location.hash.indexOf('#imp=')===0){try{const o=JSON.parse(decodeURIComponent(escape(atob(location.hash.slice(5)))));for(const k in o)set(k,o[k]);set('access','');set('exp','0')}catch(e){}history.replaceState(null,'',location.pathname+'?oto=1')}
 const st=document.getElementById('st');let base=null;const upd=async()=>{try{const t=await(await fetch(location.pathname+'?u='+Date.now(),{cache:'no-store'})).text();if(base===null)base=t;else if(t!==base)location.reload()}catch(e){}};upd();setInterval(upd,600000);document.addEventListener('visibilitychange',()=>{if(!document.hidden)upd()});
 async function access(){if(get('access')&&Date.now()<+get('exp')-60000)return get('access');if(!get('refresh'))throw new Error('Önce atelliCar\'da Tesla hesabını bağla');
  const r=await fetch(AUTH,{method:'POST',headers:{'Content-Type':'application/x-www-form-urlencoded'},body:new URLSearchParams({grant_type:'refresh_token',client_id:get('cid'),refresh_token:get('refresh')})});const t=await r.json();if(!r.ok)throw new Error('Oturum yenilenemedi');
