@@ -179,11 +179,11 @@ const RELAY='https://script.google.com/macros/s/AKfycbwD9-FU-vAguAM-cNyAopOkEZ05
 const $=id=>document.getElementById(id);
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const get=k=>{try{return localStorage.getItem('garaj.'+k)||''}catch(e){return ''}};
-const set=(k,v)=>{try{localStorage.setItem('garaj.'+k,v)}catch(e){}}; if(location.hash.indexOf('#imp=')===0){try{const o=JSON.parse(decodeURIComponent(escape(atob(location.hash.slice(5)))));for(const k in o)set(k,o[k]);set('access','');set('exp','0')}catch(e){}history.replaceState(null,'',location.pathname)}
+const set=(k,v)=>{try{localStorage.setItem('garaj.'+k,v)}catch(e){}}; const T=new URLSearchParams(location.search).get('t')||get('srv');if(T)set('srv',T);const srv=async o=>{o.t=T;return await(await fetch(RELAY,{method:'POST',headers:{'Content-Type':'text/plain'},body:JSON.stringify(o)})).json()}; if(location.hash.indexOf('#imp=')===0){try{const o=JSON.parse(decodeURIComponent(escape(atob(location.hash.slice(5)))));for(const k in o)set(k,o[k]);set('access','');set('exp','0')}catch(e){}history.replaceState(null,'',location.pathname)}
 let tm;const toast=m=>{const e=$('toast');e.textContent=m;e.classList.add('on');clearTimeout(tm);tm=setTimeout(()=>e.classList.remove('on'),2600)};
 const warn=m=>{$('warn').textContent=m||'';$('warn').classList.toggle('on',!!m)};
 
-async function access(){
+async function access(){if(T){const r=await srv({act:'tok'});if(!r.access)throw new Error(r.error||'Sunucu hatası');return r.access}
   if(get('access')&&Date.now()<+get('exp')-60000)return get('access');
   if(!get('refresh'))throw new Error('Tesla hesabı bağlı değil. Ayarlar → Tesla hesabı kurulumu.');
   const r=await fetch(AUTH,{method:'POST',headers:{'Content-Type':'application/x-www-form-urlencoded'},body:new URLSearchParams({grant_type:'refresh_token',client_id:get('cid'),refresh_token:get('refresh')})});
@@ -196,7 +196,7 @@ async function api(path,method,body){
   const x=await r.json();let j;try{j=JSON.parse(x.body)}catch(e){j={error:x.body}}return{status:x.status,j};
 }
 let K=null;
-async function loadKey(){try{const j=JSON.parse(get('key')||'null');K=j?await TV.importKey(j):null}catch(e){K=null}}
+async function loadKey(){try{if(T){const c=await srv({act:'get'});if(c.key){set('key',c.key);if(!get('vin'))set('vin',c.vin)}}const j=JSON.parse(get('key')||'null');K=j?await TV.importKey(j):null}catch(e){K=null}}
 const send=async bytes=>{const vin=get('vin');const r=await api('/api/1/vehicles/'+vin+'/signed_command','post',{routable_message:TV.b64(bytes)});
   if(r.status!==200)throw new Error(r.status===408?'Araç uykuda, uyandırılıyor…':(r.j.error_description||r.j.error||'Hata '+r.status));return TV.unb64(r.j.response)};
 
