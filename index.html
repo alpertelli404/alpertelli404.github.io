@@ -1,0 +1,310 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#0f1513">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="atelliCar">
+<title>atelliCar</title>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#eef1ec,#0f1513);--card:light-dark(#fff,#18201d);--ink:light-dark(#14201d,#e9efeb);--mute:light-dark(#5d6b66,#93a39d);--line:light-dark(#dbe2dd,#26302c);--acc:#ff5a36}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Inter,system-ui,sans-serif;overflow-x:clip;padding:env(safe-area-inset-top) 0 env(safe-area-inset-bottom)}
+h1,h2,.big{font-family:"Space Grotesk",Inter,sans-serif;margin:0}
+button,input,select{font:inherit;color:inherit}
+button:focus-visible,input:focus-visible,select:focus-visible,a:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+.wrap{max-width:560px;margin:0 auto;padding:12px 16px 48px}
+header{display:flex;justify-content:space-between;align-items:flex-start;gap:12px;padding:8px 4px 0}
+header h1{font-size:34px;line-height:1.05}
+header p{margin:4px 0 0;color:var(--mute);font-size:14px}
+.pill{font-size:13px;padding:6px 12px;border-radius:99px;background:var(--card);border:1px solid var(--line);white-space:nowrap;cursor:pointer;min-height:36px}
+.hero{display:grid;place-items:center;margin-top:4px}
+.hero svg{width:min(100%,280px);height:auto}
+.stats{display:flex;justify-content:center;gap:26px}
+.stats div{text-align:center}.big{font-size:30px;line-height:1}.stats small{color:var(--mute);font-size:13px}
+.bat{height:8px;border-radius:9px;background:var(--line);margin:12px auto 0;max-width:260px;overflow:hidden}.bat i{display:block;height:100%;background:var(--acc);width:0;transition:width .4s}
+.grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin-top:20px}
+.q{display:flex;flex-direction:column;align-items:center;gap:6px;background:var(--card);border:1px solid var(--line);border-radius:18px;padding:14px 4px 10px;cursor:pointer;min-height:84px;transition:transform .12s}
+.q:active{transform:scale(.96)}.q svg{width:26px;height:26px;stroke:currentColor;fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.q span{font-size:12.5px;text-align:center;line-height:1.2}
+.q[aria-pressed=true]{background:var(--acc);border-color:var(--acc);color:#fff}
+.q.busy{opacity:.55;pointer-events:none}
+.card{background:var(--card);border:1px solid var(--line);border-radius:20px;padding:16px;margin-top:14px}
+.row{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.card h2{font-size:19px}.mute{color:var(--mute);font-size:13px}
+.temp{display:flex;align-items:center;gap:14px}.temp b{font-family:"Space Grotesk";font-size:34px;min-width:2.8em;text-align:center}
+.rb{width:44px;height:44px;border-radius:50%;border:1px solid var(--line);background:var(--bg);font-size:22px;cursor:pointer}
+.sw{width:54px;height:32px;border-radius:99px;border:0;background:var(--line);position:relative;cursor:pointer;flex:none}
+.sw::after{content:"";position:absolute;top:4px;left:4px;width:24px;height:24px;border-radius:50%;background:#fff;transition:left .15s;box-shadow:0 1px 3px #0003}
+.sw[aria-pressed=true]{background:var(--acc)}.sw[aria-pressed=true]::after{left:26px}
+input[type=range]{width:100%;accent-color:var(--acc);height:32px}
+.mine{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin-top:12px}
+.mb{position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;min-height:84px;border-radius:18px;background:var(--bg);border:1px dashed var(--line);text-decoration:none;color:var(--ink);font-size:12.5px;text-align:center;padding:8px 4px;cursor:pointer}
+.mb .ic{width:34px;height:34px;border-radius:12px;display:grid;place-items:center;color:#fff;font-weight:700;font-family:"Space Grotesk"}
+.mb .x{position:absolute;top:-6px;right:-6px;width:26px;height:26px;border-radius:50%;border:0;background:#14201d;color:#fff;font-size:13px;cursor:pointer;display:none}
+.edit .mb .x{display:block}.add{color:var(--mute)}
+.form{display:none;margin-top:14px;gap:10px}.form.open{display:grid}
+.form input,.form select{width:100%;min-height:44px;border-radius:12px;border:1px solid var(--line);background:var(--bg);padding:8px 12px;font-size:16px}
+.btn{min-height:44px;border-radius:12px;border:0;background:var(--acc);color:#fff;font-weight:600;cursor:pointer;padding:0 16px;display:inline-grid;place-items:center;text-decoration:none}
+.ghost{background:transparent;border:1px solid var(--line);color:var(--ink)}
+.tx{border:0;background:none;color:var(--acc);font-weight:600;cursor:pointer;min-height:44px}
+.toast{position:fixed;left:50%;bottom:calc(24px + env(safe-area-inset-bottom));transform:translateX(-50%) translateY(20px);background:#14201d;color:#fff;padding:10px 18px;border-radius:99px;font-size:14px;opacity:0;transition:.2s;pointer-events:none;max-width:90vw;text-align:center}
+.toast.on{opacity:1;transform:translateX(-50%)}
+.warn{background:#ffe9e3;color:#7a2210;border-radius:14px;padding:12px 14px;margin-top:12px;font-size:14px;display:none}
+.warn.on{display:block}
+.set{display:grid;gap:10px;margin-top:10px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header>
+  <div><h1 id="name">atelliCar</h1><p id="status">Bağlanıyor…</p></div>
+  <button class="pill" id="refresh">Yenile</button>
+</header>
+<div class="warn" id="warn"></div>
+<div class="hero">
+<svg viewBox="0 0 300 330" aria-label="Aracın üstten görünümü">
+  <defs><linearGradient id="g" x1="0" x2="1"><stop offset="0" stop-color="#2f3b37"/><stop offset=".5" stop-color="#55635e"/><stop offset="1" stop-color="#2f3b37"/></linearGradient></defs>
+  <rect x="62" y="70" width="18" height="44" rx="6" fill="#1b2421"/><rect x="220" y="70" width="18" height="44" rx="6" fill="#1b2421"/>
+  <rect x="62" y="220" width="18" height="44" rx="6" fill="#1b2421"/><rect x="220" y="220" width="18" height="44" rx="6" fill="#1b2421"/>
+  <path d="M110 30 Q150 14 190 30 Q228 46 230 110 L232 250 Q228 306 150 312 Q72 306 68 250 L70 110 Q72 46 110 30Z" fill="url(#g)"/>
+  <path d="M104 96 Q150 78 196 96 L190 136 Q150 126 110 136Z" fill="#9fb8c8" opacity=".85"/>
+  <rect x="108" y="142" width="84" height="94" rx="14" fill="#a9c2d0" opacity=".55"/>
+  <path d="M110 246 Q150 254 190 246 L194 276 Q150 288 106 276Z" fill="#9fb8c8" opacity=".8"/>
+  <rect id="mTrunk" x="120" y="296" width="60" height="10" rx="5" fill="#ff5a36" opacity="0"/>
+  <rect id="mFrunk" x="120" y="26" width="60" height="10" rx="5" fill="#ff5a36" opacity="0"/>
+  <circle id="mPort" cx="72" cy="236" r="7" fill="#3fd17a" opacity="0"/>
+  <circle id="mFan" cx="150" cy="189" r="26" fill="none" stroke="#ff5a36" stroke-width="3" stroke-dasharray="6 6" opacity="0"/>
+  <text id="mLock" x="150" y="196" text-anchor="middle" font-size="22" fill="#fff">🔒</text>
+</svg>
+</div>
+<div class="stats">
+  <div><div class="big" id="pct">–</div><small>Batarya</small></div>
+  <div><div class="big" id="range">–</div><small>Menzil</small></div>
+  <div><div class="big" id="inT">–</div><small>İç / dış</small></div>
+</div>
+<div class="bat"><i id="batBar"></i></div>
+<div class="grid" id="quick"></div>
+
+<section class="card">
+  <div class="row"><div><h2>Klima</h2><div class="mute" id="climTxt">–</div></div><button class="sw" id="climSw" aria-pressed="false" aria-label="Klima aç/kapa"></button></div>
+  <div class="row" style="margin-top:12px;justify-content:center"><div class="temp"><button class="rb" id="tMinus" aria-label="Azalt">−</button><b id="setT">–</b><button class="rb" id="tPlus" aria-label="Artır">+</button></div></div>
+</section>
+
+<section class="card">
+  <div class="row"><div><h2>Şarj</h2><div class="mute" id="chgTxt">–</div></div><button class="sw" id="chgSw" aria-pressed="false" aria-label="Şarjı başlat/durdur"></button></div>
+  <input type="range" id="limit" min="50" max="100" step="1" value="80" aria-label="Şarj limiti">
+</section>
+
+<section class="card" id="mineCard">
+  <div class="row"><div><h2>Butonlarım</h2><div class="mute">Telefon, WhatsApp, harita, web ya da araç komutu</div></div><button class="tx" id="editBtn">Düzenle</button></div>
+  <div class="mine" id="mine"></div>
+  <form class="form" id="form">
+    <input id="fName" placeholder="Buton adı (ör. Ofis)" required maxlength="18">
+    <select id="fType">
+      <option value="url">Web adresi</option><option value="tel">Telefon</option><option value="wa">WhatsApp</option><option value="map">Harita (adres)</option><option value="cmd">Araç komutu</option>
+    </select>
+    <input id="fVal" placeholder="https://…">
+    <select id="fCmd" hidden>
+      <option value="lock">Kilitle</option><option value="unlock">Kilidi aç</option><option value="climOn">Klimayı aç</option><option value="climOff">Klimayı kapat</option><option value="frunk">Ön bagajı aç</option><option value="trunk">Arka bagaj</option><option value="portOpen">Şarj kapağını aç</option><option value="portClose">Şarj kapağını kapat</option><option value="vent">Camları arala</option><option value="winClose">Camları kapat</option><option value="flash">Farları yak</option><option value="honk">Korna</option><option value="sentryOn">Nöbetçi modu aç</option><option value="sentryOff">Nöbetçi modu kapat</option>
+    </select>
+    <div class="row"><button type="button" class="btn ghost" id="fCancel">Vazgeç</button><button class="btn" type="submit">Ekle</button></div>
+  </form>
+</section>
+
+<section class="card">
+  <div class="row"><h2>Ayarlar</h2><button class="tx" id="setBtn">Göster</button></div>
+  <div class="set" id="set" hidden>
+    <div class="mute" id="setInfo">–</div>
+    <label class="btn ghost" for="keyFile">Araç anahtarını yükle (.json)</label>
+    <input type="file" id="keyFile" accept=".json,application/json" hidden>
+    <a class="btn ghost" href="callback.html">Tesla hesabı kurulumu</a>
+    <select id="carSel" class="btn ghost" aria-label="Araç seç"></select>
+  </div>
+</section>
+<p class="mute" style="text-align:center;margin-top:16px">atelliCar · Tesla Fleet API</p>
+</div>
+<div class="toast" id="toast" role="status"></div>
+
+<script>
+// ---- Tesla Vehicle Command Protocol (HMAC) ----
+const TV=(()=>{const C=globalThis.crypto,S=C.subtle,te=new TextEncoder();
+const cat=(...a)=>{const n=a.reduce((s,x)=>s+x.length,0),o=new Uint8Array(n);let i=0;for(const x of a){o.set(x,i);i+=x.length}return o};
+const vint=n=>{const o=[];n=n>>>0;while(n>127){o.push((n&127)|128);n>>>=7}o.push(n);return Uint8Array.from(o)};
+const key=(f,w)=>vint((f<<3)|w);
+const pb={v:(f,n)=>cat(key(f,0),vint(n)),b:(f,b)=>cat(key(f,2),vint(b.length),b),m:(f,...p)=>pb.b(f,cat(...p)),x32:(f,n)=>{const b=new Uint8Array(4);new DataView(b.buffer).setUint32(0,n>>>0,true);return cat(key(f,5),b)}};
+function decode(buf){const out={};let i=0;const rv=()=>{let r=0,s=0,b;do{b=buf[i++];r+=(b&127)*2**s;s+=7}while(b&128);return r};
+while(i<buf.length){const k=rv(),f=Math.floor(k/8),w=k&7;let val;if(w===0)val=rv();else if(w===2){const l=rv();val=buf.slice(i,i+l);i+=l}else if(w===5){val=new DataView(buf.buffer,buf.byteOffset+i,4).getUint32(0,true);i+=4}else if(w===1){i+=8;val=null}else throw new Error('protobuf çözülemedi');(out[f]=out[f]||[]).push(val)}return out}
+const b64=u=>{let s='';for(const c of u)s+=String.fromCharCode(c);return btoa(s)};
+const unb64=s=>Uint8Array.from(atob(s),c=>c.charCodeAt(0));
+const be32=n=>{const b=new Uint8Array(4);new DataView(b.buffer).setUint32(0,n>>>0);return b};
+const rnd=n=>C.getRandomValues(new Uint8Array(n));
+async function importKey(j){const priv=await S.importKey('jwk',{kty:'EC',crv:'P-256',x:j.x,y:j.y,d:j.d},{name:'ECDH',namedCurve:'P-256'},false,['deriveBits']);
+const pubRaw=new Uint8Array(await S.exportKey('raw',await S.importKey('jwk',{kty:'EC',crv:'P-256',x:j.x,y:j.y},{name:'ECDH',namedCurve:'P-256'},true,[])));return{priv,pubRaw}}
+async function sessionKey(k,vpub){const vp=await S.importKey('raw',vpub,{name:'ECDH',namedCurve:'P-256'},false,[]);
+const sh=new Uint8Array(await S.deriveBits({name:'ECDH',public:vp},k.priv,256));const K=new Uint8Array(await S.digest('SHA-1',sh)).slice(0,16);
+const kk=await S.importKey('raw',K,{name:'HMAC',hash:'SHA-256'},false,['sign']);const sub=new Uint8Array(await S.sign('HMAC',kk,te.encode('authenticated command')));
+return S.importKey('raw',sub,{name:'HMAC',hash:'SHA-256'},false,['sign'])}
+const hsReq=(d,pub)=>cat(pb.m(6,pb.v(1,d)),pb.m(7,pb.b(2,rnd(16))),pb.m(14,pb.b(1,pub)),pb.b(51,rnd(16)));
+function parse(buf){const r=decode(buf),o={};if(r[15]){const s=decode(r[15][0]);o.session={counter:(s[1]||[0])[0],pub:(s[2]||[])[0],epoch:(s[3]||[])[0],clock:(s[4]||[0])[0]}}
+if(r[12]){const m=decode(r[12][0]);o.op=(m[1]||[0])[0];o.fault=(m[2]||[0])[0]}if(r[10])o.payload=r[10][0];return o}
+async function signed(k,hk,s,d,vin,payload,ttl=15){const exp=s.clock+Math.floor((Date.now()-s.t0)/1000)+ttl,ctr=++s.counter;
+const meta=cat(Uint8Array.of(0,1,8),Uint8Array.of(1,1,d),Uint8Array.of(2,vin.length),te.encode(vin),Uint8Array.of(3,s.epoch.length),s.epoch,Uint8Array.of(4,4),be32(exp),Uint8Array.of(5,4),be32(ctr),Uint8Array.of(255),payload);
+const tag=new Uint8Array(await S.sign('HMAC',hk,meta));
+const sig=cat(pb.m(1,pb.b(1,k.pubRaw)),pb.m(8,pb.b(1,s.epoch),pb.v(2,ctr),pb.x32(3,exp),pb.b(4,tag)));
+return cat(pb.m(6,pb.v(1,d)),pb.m(7,pb.b(2,rnd(16))),pb.b(10,payload),pb.b(13,sig),pb.b(51,rnd(16)))}
+const VA=(f,inner)=>pb.m(2,pb.b(f,inner)),E=new Uint8Array(0);
+const CMD={lock:{d:2,p:()=>pb.v(2,1)},unlock:{d:2,p:()=>pb.v(2,0)},trunk:{d:2,p:()=>pb.m(4,pb.v(5,1))},frunk:{d:2,p:()=>pb.m(4,pb.v(6,3))},
+climOn:{d:3,p:()=>VA(10,pb.v(1,1))},climOff:{d:3,p:()=>VA(10,E)},flash:{d:3,p:()=>VA(26,E)},honk:{d:3,p:()=>VA(27,E)},
+chgStart:{d:3,p:()=>VA(6,pb.b(2,E))},chgStop:{d:3,p:()=>VA(6,pb.b(5,E))},portOpen:{d:3,p:()=>VA(62,E)},portClose:{d:3,p:()=>VA(61,E)},
+vent:{d:3,p:()=>VA(34,pb.b(3,E))},winClose:{d:3,p:()=>VA(34,pb.b(4,E))},sentryOn:{d:3,p:()=>VA(30,pb.v(1,1))},sentryOff:{d:3,p:()=>VA(30,E)},
+limit:{d:3,p:v=>VA(5,pb.v(1,v))},temp:{d:3,p:v=>{const b=new Uint8Array(4);new DataView(b.buffer).setFloat32(0,v,true);return VA(14,cat(key(6,5),b,key(7,5),b))}}};
+const F={3:'Anahtar araçta tanınmadı',4:'Anahtar devre dışı',5:'İmza geçersiz',6:'Sayaç hatası, tekrar dene',7:'Bu komut için yetki yok',9:'Araç komutu tanımadı',15:'Oturum yenilenmeli, tekrar dene',17:'Komut süresi doldu, tekrar dene',21:'Araçta mobil erişim kapalı'};
+async function run(send,k,vin,name,val){const c=CMD[name];const hs=parse(await send(hsReq(c.d,k.pubRaw)));
+if(!hs.session)throw new Error(hs.fault?(F[hs.fault]||'Hata '+hs.fault):'Araçla oturum açılamadı');
+const s={...hs.session,t0:Date.now()};const hk=await sessionKey(k,s.pub);const r=parse(await send(await signed(k,hk,s,c.d,vin,c.p(val))));
+if(r.fault)throw new Error(F[r.fault]||'Hata '+r.fault);
+if(r.payload&&c.d===3){const x=decode(r.payload),st=x[1]&&decode(x[1][0]);if(st&&st[1]&&st[1][0]===2){let why='';if(st[2]){const rr=decode(st[2][0]);if(rr[1])why=new TextDecoder().decode(rr[1][0])}throw new Error(why||'Araç komutu reddetti')}}
+if(r.payload&&c.d===2){const x=decode(r.payload),cs=x[4]&&decode(x[4][0]);if(cs&&cs[1]&&cs[1][0]===2)throw new Error('Araç komutu reddetti')}return true}
+return{importKey,run,b64,unb64,CMD}})();
+</script>
+<script>
+{
+const AUTH='https://fleet-auth.prd.vn.cloud.tesla.com/oauth2/v3/token';
+const API='https://fleet-api.prd.eu.vn.cloud.tesla.com';
+const RELAY='https://script.google.com/macros/s/AKfycbwD9-FU-vAguAM-cNyAopOkEZ05M7xyJ7Kzs3E23eQfI74YR5y-TuF6A1mkDln6usAK/exec';
+const $=id=>document.getElementById(id);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const get=k=>{try{return localStorage.getItem('garaj.'+k)||''}catch(e){return ''}};
+const set=(k,v)=>{try{localStorage.setItem('garaj.'+k,v)}catch(e){}};
+let tm;const toast=m=>{const e=$('toast');e.textContent=m;e.classList.add('on');clearTimeout(tm);tm=setTimeout(()=>e.classList.remove('on'),2600)};
+const warn=m=>{$('warn').textContent=m||'';$('warn').classList.toggle('on',!!m)};
+
+async function access(){
+  if(get('access')&&Date.now()<+get('exp')-60000)return get('access');
+  if(!get('refresh'))throw new Error('Tesla hesabı bağlı değil. Ayarlar → Tesla hesabı kurulumu.');
+  const r=await fetch(AUTH,{method:'POST',headers:{'Content-Type':'application/x-www-form-urlencoded'},body:new URLSearchParams({grant_type:'refresh_token',client_id:get('cid'),refresh_token:get('refresh')})});
+  const t=await r.json();if(!r.ok)throw new Error('Oturum yenilenemedi, kurulumdan tekrar giriş yap.');
+  set('access',t.access_token);set('refresh',t.refresh_token);set('exp',String(Date.now()+t.expires_in*1000));return t.access_token;
+}
+async function api(path,method,body){
+  const a=await access();
+  const r=await fetch(RELAY,{method:'POST',headers:{'Content-Type':'text/plain'},body:JSON.stringify({url:API+path,method:method||'get',headers:{Authorization:'Bearer '+a},contentType:'application/json',body:body==null?null:JSON.stringify(body)})});
+  const x=await r.json();let j;try{j=JSON.parse(x.body)}catch(e){j={error:x.body}}return{status:x.status,j};
+}
+let K=null;
+async function loadKey(){try{const j=JSON.parse(get('key')||'null');K=j?await TV.importKey(j):null}catch(e){K=null}}
+const send=async bytes=>{const vin=get('vin');const r=await api('/api/1/vehicles/'+vin+'/signed_command','post',{routable_message:TV.b64(bytes)});
+  if(r.status!==200)throw new Error(r.status===408?'Araç uykuda, uyandırılıyor…':(r.j.error_description||r.j.error||'Hata '+r.status));return TV.unb64(r.j.response)};
+
+let D=null;// son araç verisi
+const st={busy:{}};
+async function wake(){await api('/api/1/vehicles/'+get('vin')+'/wake_up','post');for(let i=0;i<10;i++){await new Promise(r=>setTimeout(r,3000));const r=await api('/api/1/vehicles/'+get('vin'));if(r.j.response&&r.j.response.state==='online')return true}return false}
+async function cmd(name,val,label){
+  if(!K){toast('Önce araç anahtarını yükle (Ayarlar)');return false}
+  try{
+    try{await TV.run(send,K,get('vin'),name,val)}
+    catch(e){if(/uykuda|vehicle unavailable|offline|asleep/i.test(e.message)){toast('Araç uyandırılıyor…');if(!await wake())throw new Error('Araç uyanmadı');await TV.run(send,K,get('vin'),name,val)}else throw e}
+    toast((label||'Komut')+' ✓');setTimeout(load,2500);return true;
+  }catch(e){toast(e.message);return false}
+}
+async function load(){
+  const vin=get('vin');if(!vin){warn('Araç seçilmemiş. Ayarlar → Tesla hesabı kurulumu.');return}
+  try{
+    const r=await api('/api/1/vehicles/'+vin+'/vehicle_data?endpoints='+encodeURIComponent('charge_state;climate_state;vehicle_state'));
+    if(r.status===408){$('status').textContent='Uykuda · komut gönderince uyanır';warn('');return}
+    if(r.status!==200)throw new Error(r.j.error_description||r.j.error||('Hata '+r.status));
+    D=r.j.response;warn('');render();
+  }catch(e){warn(e.message)}
+}
+const P={lock:'<rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/>',unlock:'<rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 7.5-2"/>',
+fan:'<circle cx="12" cy="12" r="2"/><path d="M12 10c0-4 1-7 4-7s2 5-4 7M14 12c4 0 7 1 7 4s-5 2-7-4M12 14c0 4-1 7-4 7s-2-5 4-7M10 12c-4 0-7-1-7-4s5-2 7 4"/>',
+trunk:'<path d="M4 15h16l-2-6H6z"/><path d="M6 15v3M18 15v3"/>',frunk:'<path d="M4 9h16l-2 6H6z"/><path d="M6 9V6M18 9V6"/>',
+plug:'<path d="M9 3v5M15 3v5M7 8h10v4a5 5 0 0 1-10 0z"/><path d="M12 17v4"/>',win:'<path d="M4 18h16M6 18l2-10h8l2 10"/><path d="M9 12h6"/>',
+horn:'<path d="M4 10v4h3l6 4V6l-6 4z"/><path d="M17 9a4 4 0 0 1 0 6"/>',light:'<path d="M9 18h6M10 21h4"/><path d="M12 3a6 6 0 0 0-3 11v2h6v-2a6 6 0 0 0-3-11z"/>',
+eye:'<path d="M2 12s4-7 10-7 10 7 10 7-4 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/>'};
+const vs=()=>D&&D.vehicle_state||{},cs=()=>D&&D.climate_state||{},ch=()=>D&&D.charge_state||{};
+const winOpen=()=>{const v=vs();return !!(v.fd_window||v.fp_window||v.rd_window||v.rp_window)};
+const Q=[
+ {k:'lock',l:()=>vs().locked===false?'Kilit açık':'Kilitli',i:()=>vs().locked===false?P.unlock:P.lock,on:()=>vs().locked!==false,f:()=>vs().locked===false?cmd('lock',0,'Kilitlendi'):cmd('unlock',0,'Kilit açıldı')},
+ {k:'clim',l:()=>'Klima',i:()=>P.fan,on:()=>!!cs().is_climate_on,f:()=>cs().is_climate_on?cmd('climOff',0,'Klima kapandı'):cmd('climOn',0,'Klima açıldı')},
+ {k:'frunk',l:()=>'Ön bagaj',i:()=>P.frunk,on:()=>!!vs().ft,f:()=>cmd('frunk',0,'Ön bagaj açıldı')},
+ {k:'trunk',l:()=>'Bagaj',i:()=>P.trunk,on:()=>!!vs().rt,f:()=>cmd('trunk',0,'Bagaj')},
+ {k:'port',l:()=>'Şarj kapağı',i:()=>P.plug,on:()=>!!ch().charge_port_door_open,f:()=>ch().charge_port_door_open?cmd('portClose',0,'Şarj kapağı kapandı'):cmd('portOpen',0,'Şarj kapağı açıldı')},
+ {k:'win',l:()=>'Camlar',i:()=>P.win,on:winOpen,f:()=>winOpen()?cmd('winClose',0,'Camlar kapandı'):cmd('vent',0,'Camlar aralandı')},
+ {k:'horn',l:()=>'Korna',i:()=>P.horn,on:()=>false,f:()=>cmd('honk',0,'Korna')},
+ {k:'light',l:()=>'Farlar',i:()=>P.light,on:()=>false,f:()=>cmd('flash',0,'Farlar yandı')},
+ {k:'sentry',l:()=>'Nöbetçi',i:()=>P.eye,on:()=>!!vs().sentry_mode,f:()=>vs().sentry_mode?cmd('sentryOff',0,'Nöbetçi kapandı'):cmd('sentryOn',0,'Nöbetçi açıldı')}];
+function render(){
+  $('quick').innerHTML=Q.map((q,i)=>`<button class="q${st.busy[q.k]?' busy':''}" data-i="${i}" aria-pressed="${q.on()}"><svg viewBox="0 0 24 24">${q.i()}</svg><span>${esc(q.l())}</span></button>`).join('');
+  if(!D)return;
+  const c=ch(),cl=cs(),v=vs();
+  $('name').textContent=get('vname')||'atelliCar';
+  $('status').textContent=(v.locked===false?'Kilit açık':'Kilitli')+' · '+(c.charging_state==='Charging'?'Şarj oluyor':c.charging_state==='Complete'?'Şarj tamam':'Park halinde');
+  $('pct').textContent=(c.battery_level??'–')+'%';
+  $('range').textContent=c.battery_range!=null?Math.round(c.battery_range*1.609)+' km':'–';
+  $('batBar').style.width=(c.battery_level||0)+'%';
+  $('inT').textContent=(cl.inside_temp!=null?Math.round(cl.inside_temp):'–')+'° / '+(cl.outside_temp!=null?Math.round(cl.outside_temp):'–')+'°';
+  setT=cl.driver_temp_setting||setT;$('setT').textContent=setT.toFixed(1)+'°';
+  $('climSw').setAttribute('aria-pressed',!!cl.is_climate_on);
+  $('climTxt').textContent=(cl.is_climate_on?'Açık':'Kapalı')+' · hedef '+setT.toFixed(1)+'°';
+  $('chgSw').setAttribute('aria-pressed',c.charging_state==='Charging');
+  if(c.charge_limit_soc)$('limit').value=c.charge_limit_soc;
+  $('chgTxt').textContent=(c.charging_state==='Charging'?'Şarj oluyor · ':c.charging_state==='Disconnected'?'Kablo takılı değil · ':'')+'Limit %'+(c.charge_limit_soc||$('limit').value);
+  $('mLock').textContent=v.locked===false?'🔓':'🔒';
+  $('mTrunk').setAttribute('opacity',v.rt?1:0);$('mFrunk').setAttribute('opacity',v.ft?1:0);
+  $('mPort').setAttribute('opacity',c.charge_port_door_open?1:0);$('mFan').setAttribute('opacity',cl.is_climate_on?1:0);
+}
+let setT=21;
+$('quick').addEventListener('click',async e=>{const b=e.target.closest('.q');if(!b)return;const q=Q[b.dataset.i];st.busy[q.k]=1;render();await q.f();st.busy[q.k]=0;render()});
+$('climSw').onclick=()=>cs().is_climate_on?cmd('climOff',0,'Klima kapandı'):cmd('climOn',0,'Klima açıldı');
+let tt;const tempTo=v=>{setT=Math.min(28,Math.max(15,v));$('setT').textContent=setT.toFixed(1)+'°';clearTimeout(tt);tt=setTimeout(()=>cmd('temp',setT,'Sıcaklık '+setT.toFixed(1)+'°'),900)};
+$('tMinus').onclick=()=>tempTo(setT-.5);$('tPlus').onclick=()=>tempTo(setT+.5);
+$('chgSw').onclick=()=>ch().charging_state==='Charging'?cmd('chgStop',0,'Şarj durdu'):cmd('chgStart',0,'Şarj başladı');
+$('limit').onchange=e=>cmd('limit',+e.target.value,'Şarj limiti %'+e.target.value);
+$('limit').oninput=e=>{$('chgTxt').textContent='Limit %'+e.target.value};
+$('refresh').onclick=()=>{toast('Yenileniyor…');load()};
+
+// Butonlarım
+const COLORS=['#ff5a36','#2b8a6e','#3b6fd8','#b0479b','#d69a1c','#14201d'];
+const CMDN={lock:'Kilitle',unlock:'Kilidi aç',climOn:'Klimayı aç',climOff:'Klimayı kapat',frunk:'Ön bagaj',trunk:'Arka bagaj',portOpen:'Şarj kapağını aç',portClose:'Şarj kapağını kapat',vent:'Camları arala',winClose:'Camları kapat',flash:'Farları yak',honk:'Korna',sentryOn:'Nöbetçi aç',sentryOff:'Nöbetçi kapat'};
+let M;try{M=JSON.parse(get('mine')||'null')}catch(e){M=null}
+M=M||[{n:'Ofis',type:'map',v:'Reşatbey Mah. Stadyum Cad. No:37/B Seyhan Adana'},{n:'Şarj ara',type:'url',v:'https://www.google.com/maps/search/elektrikli+araç+şarj'}];
+let edit=false;
+const href=b=>{const v=String(b.v||'').trim();if(b.type==='tel')return'tel:'+v.replace(/[^\d+]/g,'');if(b.type==='wa')return'https://wa.me/'+v.replace(/\D/g,'');if(b.type==='map')return'https://www.google.com/maps/search/?api=1&query='+encodeURIComponent(v);return /^https?:\/\//i.test(v)?v:'https://'+v};
+function renderMine(){
+  $('mineCard').classList.toggle('edit',edit);$('editBtn').textContent=edit?'Bitti':'Düzenle';
+  $('mine').innerHTML=M.map((b,i)=>{const ic=`<span class="ic" style="background:${COLORS[i%COLORS.length]}">${esc(b.n.charAt(0).toUpperCase())}</span>`,x=`<button class="x" data-del="${i}" aria-label="Sil">✕</button>`;
+    if(b.type==='cmd')return `<button class="mb" data-cmd="${i}">${x}${ic}${esc(b.n)}</button>`;
+    return `<a class="mb" href="${esc(href(b))}" target="_blank" rel="noopener">${x}${ic}${esc(b.n)}</a>`}).join('')+`<button class="mb add" id="addBtn">＋<br>Buton ekle</button>`;
+  set('mine',JSON.stringify(M));
+}
+$('mine').addEventListener('click',e=>{
+  const d=e.target.closest('[data-del]');if(d){e.preventDefault();M.splice(+d.dataset.del,1);renderMine();return}
+  if(e.target.closest('#addBtn')){$('form').classList.add('open');$('fName').focus();return}
+  const c=e.target.closest('[data-cmd]');if(c){const b=M[c.dataset.cmd];if(TV.CMD[b.v])cmd(b.v,0,b.n)}
+});
+$('editBtn').onclick=()=>{edit=!edit;renderMine()};
+const ph={url:'https://…',tel:'05xx xxx xx xx',wa:'90 5xx xxx xx xx',map:'Adres'};
+$('fType').onchange=e=>{const c=e.target.value==='cmd';$('fCmd').hidden=!c;$('fVal').hidden=c;$('fVal').placeholder=ph[e.target.value]||''};
+$('fCancel').onclick=()=>{$('form').classList.remove('open');$('form').reset();$('fCmd').hidden=true;$('fVal').hidden=false};
+$('form').addEventListener('submit',e=>{e.preventDefault();const n=$('fName').value.trim(),type=$('fType').value,v=type==='cmd'?$('fCmd').value:$('fVal').value.trim();
+  if(!n||!v){toast('Ad ve değer gerekli');return}M.push({n,type,v});$('fCancel').onclick();renderMine();toast('Buton eklendi')});
+
+// Ayarlar
+function info(){$('setInfo').textContent=(get('refresh')?'Tesla hesabı bağlı':'Tesla hesabı bağlı değil')+' · '+(K?'Araç anahtarı yüklü':'Araç anahtarı yok')+(get('vin')?' · Araç …'+get('vin').slice(-4):'')}
+$('setBtn').onclick=()=>{const h=$('set').hidden;$('set').hidden=!h;$('setBtn').textContent=h?'Gizle':'Göster';if(h)cars()};
+$('keyFile').onchange=async e=>{const f=e.target.files[0];if(!f)return;try{const j=JSON.parse(await f.text());if(!j.d||!j.x||!j.y)throw 0;set('key',JSON.stringify({kty:'EC',crv:'P-256',x:j.x,y:j.y,d:j.d}));await loadKey();toast(K?'Anahtar yüklendi':'Anahtar okunamadı');info()}catch(err){toast('Geçersiz anahtar dosyası')}e.target.value=''};
+async function cars(){try{const r=await api('/api/1/vehicles');const L=(r.j.response||[]);$('carSel').innerHTML=L.map(v=>`<option value="${esc(v.vin)}"${v.vin===get('vin')?' selected':''}>${esc(v.display_name||'Araç')} · …${esc(v.vin.slice(-4))}</option>`).join('');
+  const cur=L.find(v=>v.vin===get('vin'));if(cur)set('vname',cur.display_name||'atelliCar')}catch(e){}}
+$('carSel').onchange=e=>{set('vin',e.target.value);const o=e.target.selectedOptions[0];set('vname',o.textContent.split(' · ')[0]);D=null;load();info()};
+
+renderMine();render();loadKey().then(()=>{info();load()});
+document.addEventListener('visibilitychange',()=>{if(!document.hidden)load()});
+}
+</script>
+</body>
+</html>
