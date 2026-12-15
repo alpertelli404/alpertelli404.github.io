@@ -1,0 +1,97 @@
+<!DOCTYPE html>
+<html lang="tr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Garaj kurulum</title>
+<style>
+body{margin:0;font:16px/1.5 system-ui,sans-serif;background:#eef1ec;color:#14201d}
+main{max-width:560px;margin:0 auto;padding:20px 16px 60px}
+h1{font-size:28px;margin:8px 0 4px}h2{font-size:18px;margin:0 0 6px}
+.c{background:#fff;border:1px solid #dbe2dd;border-radius:16px;padding:16px;margin-top:14px}
+input{width:100%;box-sizing:border-box;min-height:44px;border:1px solid #dbe2dd;border-radius:10px;padding:8px 12px;font-size:16px;margin:4px 0 10px}
+button,a.b{display:inline-block;min-height:44px;border:0;border-radius:10px;background:#ff5a36;color:#fff;font-weight:600;padding:10px 16px;font-size:15px;cursor:pointer;text-decoration:none}
+pre{white-space:pre-wrap;word-break:break-all;background:#14201d;color:#d9f5e3;border-radius:10px;padding:10px;font-size:13px;max-height:260px;overflow:auto}
+.m{color:#5d6b66;font-size:13px}.ok{color:#1d8a4f;font-weight:600}.er{color:#c4321a;font-weight:600}
+</style></head><body><main>
+<h1>Garaj kurulum</h1><p class="m">Tesla Fleet API bağlantısı. Bilgiler yalnızca bu tarayıcıda saklanır.</p>
+
+<div class="c"><h2>1. Uygulama bilgileri</h2>
+<label>Client ID<input id="cid" autocomplete="off"></label>
+<label>Client Secret<input id="sec" type="password" autocomplete="off"></label>
+<button id="saveB">Kaydet</button> <span id="s1"></span></div>
+
+<div class="c"><h2>2. Alan adını Tesla'ya kaydet</h2>
+<p class="m">alpertelli404.github.io alan adı ve açık anahtar Avrupa bölgesine kaydedilir.</p>
+<button id="regB">Kaydet</button> <span id="s2"></span></div>
+
+<div class="c"><h2>3. Tesla hesabınla izin ver</h2>
+<p class="m">Tesla giriş sayfası açılır, izin verince buraya döner.</p>
+<button id="authB">Tesla ile giriş</button> <span id="s3"></span></div>
+
+<div class="c"><h2>4. Sanal anahtarı araca ekle</h2>
+<p class="m">Bu bağlantıyı telefonda, Tesla uygulamasının kurulu olduğu cihazda aç ve onayla.</p>
+<a class="b" href="https://tesla.com/_ak/alpertelli404.github.io">Sanal anahtarı ekle</a></div>
+
+<div class="c"><h2>5. Test</h2>
+<button id="vehB">Araçları listele</button> <span id="s5"></span></div>
+
+<pre id="log">Hazır.</pre>
+</main>
+<script>
+{
+const AUTH='https://fleet-auth.prd.vn.cloud.tesla.com/oauth2/v3/token';
+const API='https://fleet-api.prd.eu.vn.cloud.tesla.com';
+const DOMAIN='alpertelli404.github.io';
+const REDIR='https://alpertelli404.github.io/callback.html';
+const SCOPE='openid offline_access vehicle_device_data vehicle_cmds vehicle_charging_cmds';
+const $=id=>document.getElementById(id);
+const L=(m)=>{$('log').textContent=(typeof m==='string'?m:JSON.stringify(m,null,2))};
+const st=(id,ok,t)=>{$(id).className=ok?'ok':'er';$(id).textContent=t};
+const get=k=>{try{return localStorage.getItem('garaj.'+k)||''}catch(e){return ''}};
+const set=(k,v)=>{try{localStorage.setItem('garaj.'+k,v)}catch(e){}};
+$('cid').value=get('cid');$('sec').value=get('sec');
+$('saveB').onclick=()=>{set('cid',$('cid').value.trim());set('sec',$('sec').value.trim());st('s1',1,'Kaydedildi')};
+
+async function token(body){
+  const r=await fetch(AUTH,{method:'POST',headers:{'Content-Type':'application/x-www-form-urlencoded'},body:new URLSearchParams(body)});
+  const j=await r.json();if(!r.ok)throw j;return j;
+}
+$('regB').onclick=async()=>{
+  try{
+    L('Partner token alınıyor…');
+    const t=await token({grant_type:'client_credentials',client_id:get('cid'),client_secret:get('sec'),scope:SCOPE,audience:API});
+    L('Alan adı kaydediliyor…');
+    const r=await fetch(API+'/api/1/partner_accounts',{method:'POST',headers:{'Authorization':'Bearer '+t.access_token,'Content-Type':'application/json'},body:JSON.stringify({domain:DOMAIN})});
+    const j=await r.json();L(j);st('s2',r.ok,r.ok?'Tamam':'Hata '+r.status);
+  }catch(e){L(String(e&&e.message||'')+'\n'+JSON.stringify(e));st('s2',0,'Hata')}
+};
+$('authB').onclick=()=>{
+  const s=Math.random().toString(36).slice(2);set('state',s);
+  location.href='https://auth.tesla.com/oauth2/v3/authorize?'+new URLSearchParams({response_type:'code',client_id:get('cid'),redirect_uri:REDIR,scope:SCOPE,state:s,locale:'tr-TR',prompt_missing_scopes:'true'});
+};
+const q=new URLSearchParams(location.search);
+if(q.get('code')){
+  (async()=>{
+    try{
+      if(q.get('state')!==get('state'))throw {error:'state uyuşmuyor'};
+      L('Token alınıyor…');
+      const t=await token({grant_type:'authorization_code',client_id:get('cid'),client_secret:get('sec'),code:q.get('code'),audience:API,redirect_uri:REDIR});
+      set('access',t.access_token);set('refresh',t.refresh_token);set('exp',String(Date.now()+t.expires_in*1000));
+      history.replaceState(null,'',REDIR);st('s3',1,'İzin alındı');L('Giriş tamam. Erişim ve yenileme anahtarı bu tarayıcıya kaydedildi.');
+    }catch(e){L(JSON.stringify(e));st('s3',0,'Hata')}
+  })();
+}else if(get('refresh')){st('s3',1,'Daha önce izin alındı')}
+
+async function access(){
+  if(get('access')&&Date.now()<+get('exp')-60000)return get('access');
+  const t=await token({grant_type:'refresh_token',client_id:get('cid'),refresh_token:get('refresh')});
+  set('access',t.access_token);set('refresh',t.refresh_token);set('exp',String(Date.now()+t.expires_in*1000));return t.access_token;
+}
+$('vehB').onclick=async()=>{
+  try{
+    const a=await access();
+    const r=await fetch(API+'/api/1/vehicles',{headers:{'Authorization':'Bearer '+a}});
+    const j=await r.json();L(j);st('s5',r.ok,r.ok?'Tamam':'Hata '+r.status);
+    if(r.ok&&j.response&&j.response[0])set('vin',j.response[0].vin);
+  }catch(e){L(JSON.stringify(e));st('s5',0,'Hata')}
+};
+}
+</script></body></html>
