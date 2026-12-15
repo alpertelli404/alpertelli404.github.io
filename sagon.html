@@ -89,7 +89,7 @@ let K=null;(async()=>{try{if(T){const c=await srv({act:'get'});if(c.key){set('ke
 document.querySelector('.g').addEventListener('click',async e=>{const b=e.target.closest('button');if(!b||b.classList.contains('busy'))return;
  if(!K){st.textContent='Araç anahtarı yok (atelliCar → Ayarlar)';return}if(!get('vin')){st.textContent='Araç seçili değil (atelliCar → Ayarlar → araç seç)';return}
  const n=b.textContent.trim();b.classList.add('busy');st.textContent=n+' açılıyor…';
- try{try{await TV.run(send,K,get('vin'),b.dataset.c)}catch(err){if(/uykuda|unavailable|offline|asleep/i.test(err.message)){st.textContent='Araç uyandırılıyor…';if(!await wake())throw new Error('Araç uyanmadı');await TV.run(send,K,get('vin'),b.dataset.c)}else throw err}
+ try{try{await TV.run(send,K,get('vin'),'unlock');await TV.run(send,K,get('vin'),b.dataset.c)}catch(err){if(/uykuda|unavailable|offline|asleep/i.test(err.message)){st.textContent='Araç uyandırılıyor…';if(!await wake())throw new Error('Araç uyanmadı');await TV.run(send,K,get('vin'),'unlock');await TV.run(send,K,get('vin'),b.dataset.c)}else throw err}
   st.textContent=n+' kapı açıldı';b.classList.add('ok');setTimeout(()=>b.classList.remove('ok'),2000)}
  catch(err){st.textContent=n+': '+err.message}finally{b.classList.remove('busy')}});
 }
