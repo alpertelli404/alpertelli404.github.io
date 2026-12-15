@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html lang="tr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Garaj kurulum</title>
+<title>atelliCar kurulum</title>
 <style>
 body{margin:0;font:16px/1.5 system-ui,sans-serif;background:#eef1ec;color:#14201d}
 main{max-width:560px;margin:0 auto;padding:20px 16px 60px}
@@ -11,7 +11,7 @@ button,a.b{display:inline-block;min-height:44px;border:0;border-radius:10px;back
 pre{white-space:pre-wrap;word-break:break-all;background:#14201d;color:#d9f5e3;border-radius:10px;padding:10px;font-size:13px;max-height:260px;overflow:auto}
 .m{color:#5d6b66;font-size:13px}.ok{color:#1d8a4f;font-weight:600}.er{color:#c4321a;font-weight:600}
 </style></head><body><main>
-<h1>Garaj kurulum</h1><p class="m">Tesla Fleet API bağlantısı. Bilgiler yalnızca bu tarayıcıda saklanır.</p>
+<h1>atelliCar kurulum</h1><p class="m">Tesla Fleet API bağlantısı. Bilgiler yalnızca bu tarayıcıda saklanır.</p>
 
 <div class="c"><h2>1. Uygulama bilgileri</h2>
 <label>Client ID<input id="cid" autocomplete="off"></label>
@@ -39,6 +39,7 @@ pre{white-space:pre-wrap;word-break:break-all;background:#14201d;color:#d9f5e3;b
 {
 const AUTH='https://fleet-auth.prd.vn.cloud.tesla.com/oauth2/v3/token';
 const API='https://fleet-api.prd.eu.vn.cloud.tesla.com';
+const RELAY='https://script.google.com/macros/s/AKfycbwD9-FU-vAguAM-cNyAopOkEZ05M7xyJ7Kzs3E23eQfI74YR5y-TuF6A1mkDln6usAK/exec';
 const DOMAIN='alpertelli404.github.io';
 const REDIR='https://alpertelli404.github.io/callback.html';
 const SCOPE='openid offline_access vehicle_device_data vehicle_cmds vehicle_charging_cmds';
@@ -50,6 +51,10 @@ const set=(k,v)=>{try{localStorage.setItem('garaj.'+k,v)}catch(e){}};
 $('cid').value=get('cid');$('sec').value=get('sec');
 $('saveB').onclick=()=>{set('cid',$('cid').value.trim());set('sec',$('sec').value.trim());st('s1',1,'Kaydedildi')};
 
+async function api(path,method,tok,body){
+  const r=await fetch(RELAY,{method:'POST',headers:{'Content-Type':'text/plain'},body:JSON.stringify({url:API+path,method:method||'get',headers:{Authorization:'Bearer '+tok},contentType:'application/json',body:body==null?null:JSON.stringify(body)})});
+  const x=await r.json();let j;try{j=JSON.parse(x.body)}catch(e){j=x.body}return {ok:x.status>=200&&x.status<300,status:x.status,j};
+}
 async function token(body){
   const r=await fetch(AUTH,{method:'POST',headers:{'Content-Type':'application/x-www-form-urlencoded'},body:new URLSearchParams(body)});
   const j=await r.json();if(!r.ok)throw j;return j;
@@ -59,8 +64,7 @@ $('regB').onclick=async()=>{
     L('Partner token alınıyor…');
     const t=await token({grant_type:'client_credentials',client_id:get('cid'),client_secret:get('sec'),scope:SCOPE,audience:API});
     L('Alan adı kaydediliyor…');
-    const r=await fetch(API+'/api/1/partner_accounts',{method:'POST',headers:{'Authorization':'Bearer '+t.access_token,'Content-Type':'application/json'},body:JSON.stringify({domain:DOMAIN})});
-    const j=await r.json();L(j);st('s2',r.ok,r.ok?'Tamam':'Hata '+r.status);
+    const r=await api('/api/1/partner_accounts','post',t.access_token,{domain:DOMAIN});const j=r.j;L(j);st('s2',r.ok,r.ok?'Tamam':'Hata '+r.status);
   }catch(e){L(String(e&&e.message||'')+'\n'+JSON.stringify(e));st('s2',0,'Hata')}
 };
 $('authB').onclick=()=>{
@@ -88,8 +92,7 @@ async function access(){
 $('vehB').onclick=async()=>{
   try{
     const a=await access();
-    const r=await fetch(API+'/api/1/vehicles',{headers:{'Authorization':'Bearer '+a}});
-    const j=await r.json();L(j);st('s5',r.ok,r.ok?'Tamam':'Hata '+r.status);
+    const r=await api('/api/1/vehicles','get',a);const j=r.j;L(j);st('s5',r.ok,r.ok?'Tamam':'Hata '+r.status);
     if(r.ok&&j.response&&j.response[0])set('vin',j.response[0].vin);
   }catch(e){L(JSON.stringify(e));st('s5',0,'Hata')}
 };
