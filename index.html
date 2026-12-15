@@ -109,7 +109,7 @@ input[type=range]{width:100%;accent-color:var(--acc);height:32px}
     </select>
     <input id="fVal" placeholder="https://…">
     <select id="fCmd" hidden>
-      <option value="lock">Kilitle</option><option value="unlock">Kilidi aç</option><option value="climOn">Klimayı aç</option><option value="climOff">Klimayı kapat</option><option value="frunk">Ön bagajı aç</option><option value="trunk">Arka bagaj</option><option value="portOpen">Şarj kapağını aç</option><option value="portClose">Şarj kapağını kapat</option><option value="vent">Camları arala</option><option value="winClose">Camları kapat</option><option value="flash">Farları yak</option><option value="honk">Korna</option><option value="sentryOn">Nöbetçi modu aç</option><option value="sentryOff">Nöbetçi modu kapat</option>
+      <option value="lock">Kilitle</option><option value="unlock">Kilidi aç</option><option value="climOn">Klimayı aç</option><option value="climOff">Klimayı kapat</option><option value="frunk">Ön bagajı aç</option><option value="trunk">Arka bagaj</option><option value="portOpen">Şarj kapağını aç</option><option value="portClose">Şarj kapağını kapat</option><option value="vent">Camları arala</option><option value="winClose">Camları kapat</option><option value="flash">Farları yak</option><option value="honk">Korna</option><option value="doorOpen">Sağ ön kapıyı aç</option><option value="doorClose">Sağ ön kapıyı kapat</option><option value="sentryOn">Nöbetçi modu aç</option><option value="sentryOff">Nöbetçi modu kapat</option>
     </select>
     <div class="row"><button type="button" class="btn ghost" id="fCancel">Vazgeç</button><button class="btn" type="submit">Ekle</button></div>
   </form>
@@ -160,7 +160,7 @@ const VA=(f,inner)=>pb.m(2,pb.b(f,inner)),E=new Uint8Array(0);
 const CMD={lock:{d:2,p:()=>pb.v(2,1)},unlock:{d:2,p:()=>pb.v(2,0)},trunk:{d:2,p:()=>pb.m(4,pb.v(5,1))},frunk:{d:2,p:()=>pb.m(4,pb.v(6,3))},
 climOn:{d:3,p:()=>VA(10,pb.v(1,1))},climOff:{d:3,p:()=>VA(10,E)},flash:{d:3,p:()=>VA(26,E)},honk:{d:3,p:()=>VA(27,E)},
 chgStart:{d:3,p:()=>VA(6,pb.b(2,E))},chgStop:{d:3,p:()=>VA(6,pb.b(5,E))},portOpen:{d:3,p:()=>VA(62,E)},portClose:{d:3,p:()=>VA(61,E)},
-vent:{d:3,p:()=>VA(34,pb.b(3,E))},winClose:{d:3,p:()=>VA(34,pb.b(4,E))},sentryOn:{d:3,p:()=>VA(30,pb.v(1,1))},sentryOff:{d:3,p:()=>VA(30,E)},
+vent:{d:3,p:()=>VA(34,pb.b(3,E))},winClose:{d:3,p:()=>VA(34,pb.b(4,E))},sentryOn:{d:3,p:()=>VA(30,pb.v(1,1))},doorOpen:{d:2,p:()=>pb.m(4,pb.v(2,3))},doorClose:{d:2,p:()=>pb.m(4,pb.v(2,4))},sentryOff:{d:3,p:()=>VA(30,E)},
 limit:{d:3,p:v=>VA(5,pb.v(1,v))},temp:{d:3,p:v=>{const b=new Uint8Array(4);new DataView(b.buffer).setFloat32(0,v,true);return VA(14,cat(key(6,5),b,key(7,5),b))}}};
 const F={3:'Anahtar araçta tanınmadı',4:'Anahtar devre dışı',5:'İmza geçersiz',6:'Sayaç hatası, tekrar dene',7:'Bu komut için yetki yok',9:'Araç komutu tanımadı',15:'Oturum yenilenmeli, tekrar dene',17:'Komut süresi doldu, tekrar dene',21:'Araçta mobil erişim kapalı'};
 async function run(send,k,vin,name,val){const c=CMD[name];const hs=parse(await send(hsReq(c.d,k.pubRaw)));
@@ -225,7 +225,7 @@ fan:'<circle cx="12" cy="12" r="2"/><path d="M12 10c0-4 1-7 4-7s2 5-4 7M14 12c4 
 trunk:'<path d="M4 15h16l-2-6H6z"/><path d="M6 15v3M18 15v3"/>',frunk:'<path d="M4 9h16l-2 6H6z"/><path d="M6 9V6M18 9V6"/>',
 plug:'<path d="M9 3v5M15 3v5M7 8h10v4a5 5 0 0 1-10 0z"/><path d="M12 17v4"/>',win:'<path d="M4 18h16M6 18l2-10h8l2 10"/><path d="M9 12h6"/>',
 horn:'<path d="M4 10v4h3l6 4V6l-6 4z"/><path d="M17 9a4 4 0 0 1 0 6"/>',light:'<path d="M9 18h6M10 21h4"/><path d="M12 3a6 6 0 0 0-3 11v2h6v-2a6 6 0 0 0-3-11z"/>',
-eye:'<path d="M2 12s4-7 10-7 10 7 10 7-4 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/>'};
+door:'<path d="M6 3h9l3 3v15H6z"/><path d="M14 12h1"/>',eye:'<path d="M2 12s4-7 10-7 10 7 10 7-4 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/>'};
 const vs=()=>D&&D.vehicle_state||{},cs=()=>D&&D.climate_state||{},ch=()=>D&&D.charge_state||{};
 const winOpen=()=>{const v=vs();return !!(v.fd_window||v.fp_window||v.rd_window||v.rp_window)};
 const Q=[
@@ -237,7 +237,7 @@ const Q=[
  {k:'win',l:()=>'Camlar',i:()=>P.win,on:winOpen,f:()=>winOpen()?cmd('winClose',0,'Camlar kapandı'):cmd('vent',0,'Camlar aralandı')},
  {k:'horn',l:()=>'Korna',i:()=>P.horn,on:()=>false,f:()=>cmd('honk',0,'Korna')},
  {k:'light',l:()=>'Farlar',i:()=>P.light,on:()=>false,f:()=>cmd('flash',0,'Farlar yandı')},
- {k:'sentry',l:()=>'Nöbetçi',i:()=>P.eye,on:()=>!!vs().sentry_mode,f:()=>vs().sentry_mode?cmd('sentryOff',0,'Nöbetçi kapandı'):cmd('sentryOn',0,'Nöbetçi açıldı')}];
+ {k:'door',l:()=>vs().pf?'Sağ ön açık':'Sağ ön kapı',i:()=>P.door,on:()=>!!vs().pf,f:()=>vs().pf?cmd('doorClose',0,'Sağ ön kapı kapandı'):cmd('doorOpen',0,'Sağ ön kapı açıldı')}, {k:'sentry',l:()=>'Nöbetçi',i:()=>P.eye,on:()=>!!vs().sentry_mode,f:()=>vs().sentry_mode?cmd('sentryOff',0,'Nöbetçi kapandı'):cmd('sentryOn',0,'Nöbetçi açıldı')}];
 function render(){
   $('quick').innerHTML=Q.map((q,i)=>`<button class="q${st.busy[q.k]?' busy':''}" data-i="${i}" aria-pressed="${q.on()}"><svg viewBox="0 0 24 24">${q.i()}</svg><span>${esc(q.l())}</span></button>`).join('');
   if(!D)return;
